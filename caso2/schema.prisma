@@ -1,0 +1,69 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Database models
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nombre    String   @db.VarChar(30)
+  apellido  String   @db.VarChar(20)
+  email     String   @unique @db.VarChar(30)
+  password  String   @db.VarChar(200)
+  isActive  Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("fecha_creacion")
+  updatedAt DateTime @updatedAt @map("fecha_actualizacion")
+
+  @@map("usuarios")
+}
+
+model Cliente {
+  id              Int      @id @default(autoincrement())
+  cedula          Int
+  nombre          String   @db.VarChar(30)
+  apellido        String   @db.VarChar(20)
+  ciudad          String   @db.VarChar(20)
+  email           String   @db.VarChar(30)
+  direccion       String   @db.VarChar(50)
+  telefono        String   @db.VarChar(20)
+  fechaNacimiento String   @map("fecha_nacimiento") @db.VarChar(20)
+
+  reservas Reserva[]
+
+  @@map("clientes")
+}
+
+model Vehiculo {
+  id              Int      @id @default(autoincrement())
+  marca           String   @db.VarChar(20)
+  modelo          String   @db.VarChar(20)
+  anioFabricacion String   @map("anio_fabricacion") @db.VarChar(20)
+  placa           String   @db.VarChar(20)
+  color           String   @db.VarChar(20)
+  tipoVehiculo    String   @map("tipo_vehiculo") @db.VarChar(20)
+  kilometraje     String   @db.VarChar(20)
+  descripcion     String   @db.VarChar(200)
+
+  reservas Reserva[]
+
+  @@map("vehiculos")
+}
+
+model Reserva {
+  id          Int      @id @default(autoincrement())
+  codigo      Int
+  descripcion String   @db.VarChar(200)
+
+  clienteId  Int      @map("id_cliente")
+  cliente    Cliente  @relation(fields: [clienteId], references: [id])
+
+  vehiculoId Int      @map("id_vehiculo")
+  vehiculo   Vehiculo @relation(fields: [vehiculoId], references: [id])
+
+  @@map("reservas")
+}

@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Database models
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nombre    String   @db.VarChar(30)
+  apellido  String   @db.VarChar(20)
+  email     String   @unique @db.VarChar(30)
+  password  String   @db.VarChar(200)
+  isActive  Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("fecha_creacion")
+  updatedAt DateTime @updatedAt @map("fecha_actualizacion")
+
+  @@map("usuarios")
+}
+
+model Tecnico {
+  id              Int      @id @default(autoincrement())
+  nombre          String   @db.VarChar(20)
+  apellido        String   @db.VarChar(20)
+  cedula          String   @db.VarChar(20)
+  fechaNacimiento String   @map("fecha_nacimiento") @db.VarChar(20)
+  genero          String   @db.VarChar(20)
+  ciudad          String   @db.VarChar(20)
+  direccion       String   @db.VarChar(20)
+  telefono        String   @db.VarChar(20)
+  email           String   @db.VarChar(30)
+
+  tickets Ticket[]
+
+  @@map("tecnicos")
+}
+
+model Cliente {
+  id              Int      @id @default(autoincrement())
+  nombre          String   @db.VarChar(30)
+  apellido        String   @db.VarChar(20)
+  cedula          String   @db.VarChar(20)
+  fechaNacimiento String   @map("fecha_nacimiento") @db.VarChar(20)
+  ciudad          String   @db.VarChar(20)
+  direccion       String   @db.VarChar(20)
+  telefono        String   @db.VarChar(20)
+  email           String   @db.VarChar(30)
+  dependencia     String   @db.VarChar(20)
+
+  tickets Ticket[]
+
+  @@map("clientes")
+}
+
+model Ticket {
+  id          Int     @id @default(autoincrement())
+  codigo      String  @db.VarChar(20)
+  descripcion String? @db.VarChar(200)
+
+  clienteId Int     @map("cliente_id")
+  cliente   Cliente @relation(fields: [clienteId], references: [id])
+
+  tecnicoId Int     @map("tecnico_id")
+  tecnico   Tecnico @relation(fields: [tecnicoId], references: [id])
+
+  @@map("tickets")
+}
